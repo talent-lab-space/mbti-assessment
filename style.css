@@ -275,3 +275,11 @@ button { font-family: inherit; cursor: pointer; }
   .sb-grid { grid-template-columns: 1fr 1fr; }
   .type-grid { grid-template-columns: repeat(4,1fr); }
 }
+
+#report-image { margin: auto; width: min(92vw, 480px); max-height: 88vh; padding: 18px; border: 0; border-radius: 18px; color: var(--ink); }
+#report-image::backdrop { background: rgba(48,42,58,.55); }
+#report-image form { display: flex; justify-content: space-between; align-items: center; }
+#report-image button { padding: 6px 12px; border: 0; border-radius: 12px; color: var(--blue-d); background: var(--bg1); }
+#report-image p { margin: 10px 0; font-size: 14px; }
+#report-download { display: inline-block; text-decoration: none; margin-bottom: 16px; }
+#report-image img { display: block; width: 100%; height: auto; }

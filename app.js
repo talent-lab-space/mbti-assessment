@@ -419,21 +419,55 @@ function showResult() {
 
     <div class="r-foot fade-enter" style="animation-delay:0.53s">
       <div class="foot-score">你的人格 <strong>${t.code} · ${t.name}（${t.nick}）</strong><br>当前处于「${TIER[tier].name} · ${t.nick}」· 成熟度 ${r.overall}%</div>
-      <div class="foot-btns">
+      <div class="foot-btns" data-html2canvas-ignore>
         <button class="fbtn" onclick="restart()">重新测试</button>
-        <button class="fbtn ghost" onclick="shareResult()">分享结果</button>
+        <button class="fbtn ghost" onclick="saveResult(this)">保存结果长图</button>
       </div>
     </div>
   `;
   window.scrollTo(0, 0);
-  setTimeout(() => drawRadar('radar-canvas', r.radar), 120);
+  drawRadar('radar-canvas', r.radar);
 }
 
 function restart() { goTypePage(); }
-function shareResult() {
-  const t = selType, tier = lastResult ? lastResult.tier : 'mid';
-  const pct = lastResult ? lastResult.overall : 0;
-  const txt = `我测出来是「${TIER[tier].stage} · ${t.code}」——${TIER[tier].name}的${t.nick}，成熟度 ${pct}%。来测测你在哪一阶？`;
-  if (navigator.share) navigator.share({ title: 'MBTI 心智阶位测评', text: txt, url: location.href }).catch(() => {});
-  else { alert('链接已复制，去分享给朋友吧！\n' + location.href); }
+async function saveResult(button) {
+  const report = document.getElementById('result-scroll');
+  const dialog = document.getElementById('report-image');
+  const fileName = `MBTI心智阶位-${selType.code}-${TIER[lastResult.tier].stage}.png`;
+  button.disabled = true;
+  button.textContent = '正在生成…';
+  try {
+    const height = report.scrollHeight;
+    const scale = Math.min(2, 8192 / height, Math.sqrt(12000000 / (height * report.offsetWidth)));
+    const canvas = await html2canvas(report, {
+      scale,
+      backgroundColor: '#f4f0fa',
+      logging: false,
+      onclone(doc) {
+        doc.querySelectorAll('#result-scroll .fade-enter').forEach(section => {
+          section.style.animation = 'none';
+          section.style.opacity = '1';
+        });
+      }
+    });
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    canvas.width = canvas.height = 0;
+    if (!blob) throw new Error('PNG export failed');
+    const url = URL.createObjectURL(blob);
+    const image = dialog.querySelector('img');
+    const link = document.getElementById('report-download');
+    image.src = link.href = url;
+    link.download = fileName;
+    dialog.addEventListener('close', () => {
+      image.removeAttribute('src');
+      link.removeAttribute('href');
+      URL.revokeObjectURL(url);
+    }, { once: true });
+    dialog.showModal();
+  } catch {
+    alert('长图生成失败，请再试一次。');
+  } finally {
+    button.disabled = false;
+    button.textContent = '保存结果长图';
+  }
 }
